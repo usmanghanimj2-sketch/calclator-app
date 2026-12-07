@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="calculator" aria-label="Calculator">
+    <div class="top-bar">
+      <span class="app-title">Calculator</span>
+      <button id="theme-toggle" type="button">White</button>
+    </div>
+
+    <input type="text" id="display" readonly placeholder="0" aria-label="Calculator display">
+
+    <div class="buttons">
+      <button type="button" class="btn action" data-action="clear">AC</button>
+      <button type="button" class="btn action" data-action="delete">DEL</button>
+      <button type="button" class="btn operator" data-value="%">%</button>
+      <button type="button" class="btn operator" data-value="/">÷</button>
+
+      <button type="button" class="btn num" data-value="7">7</button>
+      <button type="button" class="btn num" data-value="8">8</button>
+      <button type="button" class="btn num" data-value="9">9</button>
+      <button type="button" class="btn operator" data-value="*">×</button>
+
+      <button type="button" class="btn num" data-value="4">4</button>
+      <button type="button" class="btn num" data-value="5">5</button>
+      <button type="button" class="btn num" data-value="6">6</button>
+      <button type="button" class="btn operator" data-value="-">−</button>
+
+      <button type="button" class="btn num" data-value="1">1</button>
+      <button type="button" class="btn num" data-value="2">2</button>
+      <button type="button" class="btn num" data-value="3">3</button>
+      <button type="button" class="btn operator" data-value="+">+</button>
+
+      <button type="button" class="btn num zero" data-value="0">0</button>
+      <button type="button" class="btn num" data-value=".">.</button>
+      <button type="button" class="btn equals" data-action="calculate">=</button>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
