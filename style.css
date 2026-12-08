@@ -3,10 +3,13 @@
   --bg-calc: #1e1e1e;
   --bg-display: #2a2a2a;
   --bg-btn: #333333;
+  --bg-num: #333333;
+  --text-num: #ffffff;
   --bg-btn-hover: #444444;
   --bg-action: #a5a5a5;
   --text-action: #121212;
   --bg-operator: #ff9f0a;
+  --text-operator: #ffffff;
   --text-main: #ffffff;
   --text-muted: #999999;
 }
@@ -16,10 +19,13 @@ body.light-theme {
   --bg-calc: #ffffff;
   --bg-display: #e9ecef;
   --bg-btn: #f8f9fa;
+  --bg-num: #f8f9fa;
+  --text-num: #212529;
   --bg-btn-hover: #e2e6ea;
   --bg-action: #dee2e6;
   --text-action: #212529;
   --bg-operator: #ff9f0a;
+  --text-operator: #ffffff;
   --text-main: #212529;
   --text-muted: #6c757d;
 }
@@ -42,7 +48,7 @@ body {
 }
 
 .calculator {
-  width: 340px;
+  width: 350px;
   background-color: var(--bg-calc);
   padding: 20px;
   border-radius: 20px;
@@ -65,7 +71,9 @@ body {
 
 .controls {
   display: flex;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .controls button {
@@ -97,21 +105,27 @@ body {
   outline: none;
 }
 
-/* History Panel */
+/* Color Customizer & History Panels */
+.color-panel,
 .history-panel {
   background-color: var(--bg-display);
   border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 14px;
+}
+
+.history-panel {
   max-height: 140px;
   overflow-y: auto;
 }
 
-.history-panel.hidden {
+.color-panel.hidden,
+.history-panel.hidden,
+.paint-hint.hidden {
   display: none;
 }
 
-.history-header {
+.panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -122,14 +136,104 @@ body {
   padding-bottom: 4px;
 }
 
-#clear-history {
+.panel-header button {
   background: none;
   border: none;
   color: var(--bg-operator);
   cursor: pointer;
   font-size: 0.75rem;
+  font-weight: 600;
 }
 
+/* Presets */
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.preset-btn {
+  background-color: var(--bg-btn);
+  color: var(--text-main);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 8px;
+  padding: 4px 0;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.preset-btn:hover {
+  filter: brightness(1.12);
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.color-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-main);
+}
+
+.color-item input[type="color"] {
+  width: 100%;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Single Key Paint Controls */
+.single-key-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#paint-mode-btn {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background-color: var(--bg-btn);
+  color: var(--text-main);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#paint-mode-btn.active {
+  background-color: #3b82f6;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+
+#single-key-picker {
+  width: 42px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.paint-hint {
+  font-size: 0.72rem;
+  color: #3b82f6;
+  margin-top: 6px;
+  text-align: center;
+}
+
+/* History List */
 #history-list {
   list-style: none;
   display: flex;
@@ -164,7 +268,6 @@ body {
   gap: 10px;
 }
 
-/* Default Order: 1-20 */
 .buttons > * { order: 10; }
 .buttons > :nth-child(1),
 .buttons > :nth-child(2),
@@ -172,21 +275,25 @@ body {
 .buttons > :nth-child(4) { order: 1; }
 
 .row-top { order: 2; }
-.buttons > :nth-child(8) { order: 2; } /* × */
+.buttons > :nth-child(8) { order: 2; }
 
 .row-mid { order: 3; }
-.buttons > :nth-child(12) { order: 3; } /* − */
+.buttons > :nth-child(12) { order: 3; }
 
 .row-bot { order: 4; }
-.buttons > :nth-child(16) { order: 4; } /* + */
+.buttons > :nth-child(16) { order: 4; }
 
 .buttons > :nth-child(17),
 .buttons > :nth-child(18),
 .buttons > :nth-child(19) { order: 5; }
 
-/* Phone/Keypad View: Swap top (7-8-9) and bottom (1-2-3) rows */
 .buttons.keypad-view .row-bot { order: 2; }
 .buttons.keypad-view .row-top { order: 4; }
+
+.buttons.paint-active .btn {
+  outline: 2px dashed rgba(59, 130, 246, 0.7);
+  outline-offset: -3px;
+}
 
 .btn {
   height: 54px;
@@ -197,11 +304,16 @@ body {
   cursor: pointer;
   background-color: var(--bg-btn);
   color: var(--text-main);
-  transition: background-color 0.15s, transform 0.05s;
+  transition: background-color 0.15s, transform 0.05s, filter 0.15s;
+}
+
+.btn.num {
+  background-color: var(--bg-num);
+  color: var(--text-num);
 }
 
 .btn:hover {
-  background-color: var(--bg-btn-hover);
+  filter: brightness(1.1);
 }
 
 .btn:active {
@@ -216,7 +328,7 @@ body {
 .btn.operator,
 .btn.equals {
   background-color: var(--bg-operator);
-  color: #ffffff;
+  color: var(--text-operator);
 }
 
 .btn.zero {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calculator App</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="calculator" aria-label="Calculator">
@@ -13,15 +13,55 @@
       <div class="controls">
         <button id="layout-toggle" type="button" title="Switch number pad layout">Keypad</button>
         <button id="history-toggle" type="button" title="View calculation history">History</button>
+        <button id="color-toggle" type="button" title="Customize key colors">Colors</button>
         <button id="theme-toggle" type="button">White</button>
       </div>
     </div>
 
     <input type="text" id="display" readonly placeholder="0" aria-label="Calculator display">
 
+    <!-- Collapsible Key Color Customizer Panel -->
+    <div id="color-panel" class="color-panel hidden" aria-label="Customize key colors">
+      <div class="panel-header">
+        <span>Key Colors (Auto-Saved)</span>
+        <button id="reset-colors" type="button">Reset All</button>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="preset-row">
+        <button type="button" class="preset-btn" data-preset="classic">Classic</button>
+        <button type="button" class="preset-btn" data-preset="ocean">Ocean</button>
+        <button type="button" class="preset-btn" data-preset="neon">Neon</button>
+        <button type="button" class="preset-btn" data-preset="pastel">Pastel</button>
+      </div>
+
+      <!-- Group Color Pickers -->
+      <div class="color-grid">
+        <label class="color-item">
+          <span>Numbers</span>
+          <input type="color" id="num-color-picker" value="#333333" aria-label="Number keys color">
+        </label>
+        <label class="color-item">
+          <span>Operators</span>
+          <input type="color" id="op-color-picker" value="#ff9f0a" aria-label="Operator keys color">
+        </label>
+        <label class="color-item">
+          <span>Actions</span>
+          <input type="color" id="action-color-picker" value="#a5a5a5" aria-label="Action keys color">
+        </label>
+      </div>
+
+      <!-- Single Key Paint Mode -->
+      <div class="single-key-bar">
+        <button type="button" id="paint-mode-btn">Paint Single Key: OFF</button>
+        <input type="color" id="single-key-picker" value="#3b82f6" aria-label="Single key brush color">
+      </div>
+      <p id="paint-hint" class="paint-hint hidden">Click any key below to paint it with the selected brush color.</p>
+    </div>
+
     <!-- Collapsible History Panel -->
     <div id="history-panel" class="history-panel hidden" aria-label="Calculation history">
-      <div class="history-header">
+      <div class="panel-header">
         <span>History</span>
         <button id="clear-history" type="button">Clear</button>
       </div>
@@ -31,35 +71,35 @@
     </div>
 
     <div class="buttons" id="button-grid">
-      <button type="button" class="btn action" data-action="clear">AC</button>
-      <button type="button" class="btn action" data-action="delete">DEL</button>
-      <button type="button" class="btn operator" data-value="%">%</button>
-      <button type="button" class="btn operator" data-value="/">÷</button>
+      <button type="button" class="btn action" data-key-id="clear" data-action="clear">AC</button>
+      <button type="button" class="btn action" data-key-id="delete" data-action="delete">DEL</button>
+      <button type="button" class="btn operator" data-key-id="%" data-value="%">%</button>
+      <button type="button" class="btn operator" data-key-id="/" data-value="/">÷</button>
 
-      <!-- Row 1 (7, 8, 9 in Calc view | 1, 2, 3 in Keypad view) -->
-      <button type="button" class="btn num row-top" data-value="7">7</button>
-      <button type="button" class="btn num row-top" data-value="8">8</button>
-      <button type="button" class="btn num row-top" data-value="9">9</button>
-      <button type="button" class="btn operator" data-value="*">×</button>
+      <!-- Row 1 -->
+      <button type="button" class="btn num row-top" data-key-id="7" data-value="7">7</button>
+      <button type="button" class="btn num row-top" data-key-id="8" data-value="8">8</button>
+      <button type="button" class="btn num row-top" data-key-id="9" data-value="9">9</button>
+      <button type="button" class="btn operator" data-key-id="*" data-value="*">×</button>
 
-      <!-- Row 2 (4, 5, 6 in both views) -->
-      <button type="button" class="btn num row-mid" data-value="4">4</button>
-      <button type="button" class="btn num row-mid" data-value="5">5</button>
-      <button type="button" class="btn num row-mid" data-value="6">6</button>
-      <button type="button" class="btn operator" data-value="-">−</button>
+      <!-- Row 2 -->
+      <button type="button" class="btn num row-mid" data-key-id="4" data-value="4">4</button>
+      <button type="button" class="btn num row-mid" data-key-id="5" data-value="5">5</button>
+      <button type="button" class="btn num row-mid" data-key-id="6" data-value="6">6</button>
+      <button type="button" class="btn operator" data-key-id="-" data-value="-">−</button>
 
-      <!-- Row 3 (1, 2, 3 in Calc view | 7, 8, 9 in Keypad view) -->
-      <button type="button" class="btn num row-bot" data-value="1">1</button>
-      <button type="button" class="btn num row-bot" data-value="2">2</button>
-      <button type="button" class="btn num row-bot" data-value="3">3</button>
-      <button type="button" class="btn operator" data-value="+">+</button>
+      <!-- Row 3 -->
+      <button type="button" class="btn num row-bot" data-key-id="1" data-value="1">1</button>
+      <button type="button" class="btn num row-bot" data-key-id="2" data-value="2">2</button>
+      <button type="button" class="btn num row-bot" data-key-id="3" data-value="3">3</button>
+      <button type="button" class="btn operator" data-key-id="+" data-value="+">+</button>
 
-      <button type="button" class="btn num zero" data-value="0">0</button>
-      <button type="button" class="btn num" data-value=".">.</button>
-      <button type="button" class="btn equals" data-action="calculate">=</button>
+      <button type="button" class="btn num zero" data-key-id="0" data-value="0">0</button>
+      <button type="button" class="btn num" data-key-id="." data-value=".">.</button>
+      <button type="button" class="btn equals" data-key-id="calculate" data-action="calculate">=</button>
     </div>
   </main>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js"></script>
 </body>
 </html>
