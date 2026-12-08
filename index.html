@@ -10,30 +10,48 @@
   <main class="calculator" aria-label="Calculator">
     <div class="top-bar">
       <span class="app-title">Calculator</span>
-      <button id="theme-toggle" type="button">White</button>
+      <div class="controls">
+        <button id="layout-toggle" type="button" title="Switch number pad layout">Keypad</button>
+        <button id="history-toggle" type="button" title="View calculation history">History</button>
+        <button id="theme-toggle" type="button">White</button>
+      </div>
     </div>
 
     <input type="text" id="display" readonly placeholder="0" aria-label="Calculator display">
 
-    <div class="buttons">
+    <!-- Collapsible History Panel -->
+    <div id="history-panel" class="history-panel hidden" aria-label="Calculation history">
+      <div class="history-header">
+        <span>History</span>
+        <button id="clear-history" type="button">Clear</button>
+      </div>
+      <ul id="history-list">
+        <li class="empty-msg">No history yet</li>
+      </ul>
+    </div>
+
+    <div class="buttons" id="button-grid">
       <button type="button" class="btn action" data-action="clear">AC</button>
       <button type="button" class="btn action" data-action="delete">DEL</button>
       <button type="button" class="btn operator" data-value="%">%</button>
       <button type="button" class="btn operator" data-value="/">÷</button>
 
-      <button type="button" class="btn num" data-value="7">7</button>
-      <button type="button" class="btn num" data-value="8">8</button>
-      <button type="button" class="btn num" data-value="9">9</button>
+      <!-- Row 1 (7, 8, 9 in Calc view | 1, 2, 3 in Keypad view) -->
+      <button type="button" class="btn num row-top" data-value="7">7</button>
+      <button type="button" class="btn num row-top" data-value="8">8</button>
+      <button type="button" class="btn num row-top" data-value="9">9</button>
       <button type="button" class="btn operator" data-value="*">×</button>
 
-      <button type="button" class="btn num" data-value="4">4</button>
-      <button type="button" class="btn num" data-value="5">5</button>
-      <button type="button" class="btn num" data-value="6">6</button>
+      <!-- Row 2 (4, 5, 6 in both views) -->
+      <button type="button" class="btn num row-mid" data-value="4">4</button>
+      <button type="button" class="btn num row-mid" data-value="5">5</button>
+      <button type="button" class="btn num row-mid" data-value="6">6</button>
       <button type="button" class="btn operator" data-value="-">−</button>
 
-      <button type="button" class="btn num" data-value="1">1</button>
-      <button type="button" class="btn num" data-value="2">2</button>
-      <button type="button" class="btn num" data-value="3">3</button>
+      <!-- Row 3 (1, 2, 3 in Calc view | 7, 8, 9 in Keypad view) -->
+      <button type="button" class="btn num row-bot" data-value="1">1</button>
+      <button type="button" class="btn num row-bot" data-value="2">2</button>
+      <button type="button" class="btn num row-bot" data-value="3">3</button>
       <button type="button" class="btn operator" data-value="+">+</button>
 
       <button type="button" class="btn num zero" data-value="0">0</button>

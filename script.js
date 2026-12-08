@@ -1,70 +1,142 @@
 const display = document.getElementById('display');
 const buttons = document.querySelectorAll('.btn');
+const buttonGrid = document.getElementById('button-grid');
+
 const themeToggle = document.getElementById('theme-toggle');
-const STORAGE_KEY = 'calculatorTheme';
+const layoutToggle = document.getElementById('layout-toggle');
+const historyToggle = document.getElementById('history-toggle');
+const historyPanel = document.getElementById('history-panel');
+const historyList = document.getElementById('history-list');
+const clearHistoryBtn = document.getElementById('clear-history');
 
-function applyTheme(theme) {
-  const isWhite = theme === 'white';
-  document.body.classList.toggle('white-theme', isWhite);
-  themeToggle.textContent = isWhite ? 'Black' : 'White';
-  themeToggle.setAttribute('aria-label', isWhite ? 'Switch to Black theme' : 'Switch to White theme');
-  localStorage.setItem(STORAGE_KEY, isWhite ? 'white' : 'black');
-}
+let calculationHistory = [];
 
-applyTheme(localStorage.getItem(STORAGE_KEY) || 'black');
-
+// 1. Theme Toggle
 themeToggle.addEventListener('click', () => {
-  const nextTheme = document.body.classList.contains('white-theme') ? 'black' : 'white';
-  applyTheme(nextTheme);
+  document.body.classList.toggle('light-theme');
+  const isLight = document.body.classList.contains('light-theme');
+  themeToggle.textContent = isLight ? 'Dark' : 'White';
 });
 
-buttons.forEach(button => {
+// 2. Number Keys Layout Toggle (7-8-9 top vs 1-2-3 top)
+layoutToggle.addEventListener('click', () => {
+  buttonGrid.classList.toggle('keypad-view');
+  const isKeypad = buttonGrid.classList.contains('keypad-view');
+  layoutToggle.textContent = isKeypad ? 'Calc' : 'Keypad';
+});
+
+// 3. History Panel Toggle & Rendering
+historyToggle.addEventListener('click', () => {
+  historyPanel.classList.toggle('hidden');
+});
+
+clearHistoryBtn.addEventListener('click', () => {
+  calculationHistory = [];
+  renderHistory();
+});
+
+function addToHistory(expression, result) {
+  calculationHistory.unshift({ expression, result });
+  if (calculationHistory.length > 20) {
+    calculationHistory.pop(); // Keep last 20 items
+  }
+  renderHistory();
+}
+
+function renderHistory() {
+  historyList.innerHTML = '';
+
+  if (calculationHistory.length === 0) {
+    historyList.innerHTML = '<li class="empty-msg">No history yet</li>';
+    return;
+  }
+
+  calculationHistory.forEach((item) => {
+    const li = document.createElement('li');
+    li.textContent = `${item.expression} = ${item.result}`;
+    li.title = 'Click to reuse result';
+    li.addEventListener('click', () => {
+      display.value = item.result;
+    });
+    historyList.appendChild(li);
+  });
+}
+
+// 4. Safe Math Evaluation
+function calculateExpression(expr) {
+  const sanitized = expr.replace(/%/g, '/100');
+  if (!/^[0-9+\-*/.() ]+$/.test(sanitized)) {
+    throw new Error('Invalid characters');
+  }
+  const result = Function(`"use strict"; return (${sanitized})`)();
+  if (!Number.isFinite(result)) {
+    throw new Error('Math error');
+  }
+  return Math.round(result * 1e10) / 1e10;
+}
+
+function handleInput(value, action) {
+  if (display.value === 'Error') {
+    display.value = '';
+  }
+
+  if (action === 'clear') {
+    display.value = '';
+    return;
+  }
+
+  if (action === 'delete') {
+    display.value = display.value.slice(0, -1);
+    return;
+  }
+
+  if (action === 'calculate') {
+    if (!display.value) return;
+    const expression = display.value;
+    try {
+      const result = calculateExpression(expression);
+      display.value = result;
+      addToHistory(expression, result);
+    } catch {
+      display.value = 'Error';
+    }
+    return;
+  }
+
+  if (value) {
+    const lastChar = display.value.slice(-1);
+    const operators = ['+', '-', '*', '/', '%'];
+
+    if (operators.includes(value) && operators.includes(lastChar)) {
+      display.value = display.value.slice(0, -1) + value;
+      return;
+    }
+
+    if (value === '.') {
+      const parts = display.value.split(/[+\-*/%]/);
+      if (parts[parts.length - 1].includes('.')) return;
+    }
+
+    display.value += value;
+  }
+}
+
+// Button & Keyboard Listeners
+buttons.forEach((button) => {
   button.addEventListener('click', () => {
-    const { value, action } = button.dataset;
-    if (value) appendValue(value);
-    if (action === 'clear') clearDisplay();
-    if (action === 'delete') deleteLast();
-    if (action === 'calculate') calculateResult();
+    handleInput(button.dataset.value, button.dataset.action);
   });
 });
 
 document.addEventListener('keydown', (e) => {
-  if ((e.key >= '0' && e.key <= '9') || ['+', '-', '*', '/', '.', '%'].includes(e.key)) {
-    appendValue(e.key);
+  if ((e.key >= '0' && e.key <= '9') || ['+', '-', '*', '/', '%', '.'].includes(e.key)) {
+    handleInput(e.key, null);
   } else if (e.key === 'Enter' || e.key === '=') {
     e.preventDefault();
-    calculateResult();
+    handleInput(null, 'calculate');
   } else if (e.key === 'Backspace') {
-    deleteLast();
+    handleInput(null, 'delete');
   } else if (e.key === 'Escape') {
-    clearDisplay();
+    handleInput(null, 'clear');
   }
 });
-
-function appendValue(val) {
-  if (display.value === 'Error') display.value = '';
-  display.value += val;
-}
-
-function clearDisplay() {
-  display.value = '';
-}
-
-function deleteLast() {
-  if (display.value === 'Error') {
-    display.value = '';
-  } else {
-    display.value = display.value.slice(0, -1);
-  }
-}
-
-function calculateResult() {
-  try {
-    if (!display.value) return;
-    const sanitized = display.value.replace(/[^0-9+\-*/.%]/g, '');
-    const result = Function(`"use strict"; return (${sanitized})`)();
-    display.value = Number.isFinite(result) ? Number(result.toFixed(8)) : 'Error';
-  } catch {
-    display.value = 'Error';
-  }
-}
