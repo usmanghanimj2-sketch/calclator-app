@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Calculator App</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -27,7 +28,6 @@
         <button id="reset-colors" type="button">Reset All</button>
       </div>
 
-      <!-- Quick Presets -->
       <div class="preset-row">
         <button type="button" class="preset-btn" data-preset="classic">Classic</button>
         <button type="button" class="preset-btn" data-preset="ocean">Ocean</button>
@@ -35,7 +35,6 @@
         <button type="button" class="preset-btn" data-preset="pastel">Pastel</button>
       </div>
 
-      <!-- Group Color Pickers -->
       <div class="color-grid">
         <label class="color-item">
           <span>Numbers</span>
@@ -51,12 +50,11 @@
         </label>
       </div>
 
-      <!-- Single Key Paint Mode -->
       <div class="single-key-bar">
         <button type="button" id="paint-mode-btn">Paint Single Key: OFF</button>
         <input type="color" id="single-key-picker" value="#3b82f6" aria-label="Single key brush color">
       </div>
-      <p id="paint-hint" class="paint-hint hidden">Click any key below to paint it with the selected brush color.</p>
+      <p id="paint-hint" class="paint-hint hidden">Tap any key below to paint it with the selected brush color.</p>
     </div>
 
     <!-- Collapsible History Panel -->

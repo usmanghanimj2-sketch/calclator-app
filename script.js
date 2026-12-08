@@ -36,11 +36,10 @@ let state = {
   lightTheme: false,
   keypadView: false,
   groupColors: { num: null, operator: null, action: null },
-  individualKeys: {}, // e.g. { "7": "#ff5500", "calculate": "#10b981" }
+  individualKeys: {},
   history: []
 };
 
-// Load saved settings from localStorage
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -48,7 +47,7 @@ function loadState() {
       state = { ...state, ...saved };
     }
   } catch {
-    // Ignore storage errors
+    // Ignore storage restrictions in sandboxed embeds
   }
 }
 
@@ -56,11 +55,10 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage errors
+    // Ignore storage restrictions in sandboxed embeds
   }
 }
 
-// Pick readable black or white text based on hex background color
 function getContrastText(hex) {
   const clean = hex.replace('#', '');
   const r = parseInt(clean.substring(0, 2), 16);
@@ -71,15 +69,12 @@ function getContrastText(hex) {
 }
 
 function applyAllSettings() {
-  // Theme
   document.body.classList.toggle('light-theme', state.lightTheme);
   themeToggle.textContent = state.lightTheme ? 'Dark' : 'White';
 
-  // Layout
   buttonGrid.classList.toggle('keypad-view', state.keypadView);
   layoutToggle.textContent = state.keypadView ? 'Calc' : 'Keypad';
 
-  // Group Colors
   const root = document.documentElement;
   const defaultNum = state.lightTheme ? '#f8f9fa' : '#333333';
   const defaultOp = '#ff9f0a';
@@ -102,7 +97,6 @@ function applyAllSettings() {
   opColorPicker.value = opBg;
   actionColorPicker.value = actionBg;
 
-  // Individual Key Colors
   buttons.forEach((btn) => {
     const keyId = btn.dataset.keyId;
     const customHex = state.individualKeys[keyId];
@@ -118,7 +112,6 @@ function applyAllSettings() {
   renderHistory();
 }
 
-// 1. Theme & Layout Toggles
 themeToggle.addEventListener('click', () => {
   state.lightTheme = !state.lightTheme;
   saveState();
@@ -131,7 +124,6 @@ layoutToggle.addEventListener('click', () => {
   applyAllSettings();
 });
 
-// 2. Color Panel Controls
 colorToggle.addEventListener('click', () => {
   colorPanel.classList.toggle('hidden');
   if (!colorPanel.classList.contains('hidden')) {
@@ -191,7 +183,6 @@ resetColorsBtn.addEventListener('click', () => {
   applyAllSettings();
 });
 
-// 3. History Panel Controls
 historyToggle.addEventListener('click', () => {
   historyPanel.classList.toggle('hidden');
   if (!historyPanel.classList.contains('hidden')) {
@@ -234,7 +225,6 @@ function renderHistory() {
   });
 }
 
-// 4. Safe Math Evaluation
 function calculateExpression(expr) {
   const sanitized = expr.replace(/%/g, '/100');
   if (!/^[0-9+\-*/.() ]+$/.test(sanitized)) {
@@ -293,10 +283,8 @@ function handleInput(value, action) {
   }
 }
 
-// Button & Keyboard Listeners
 buttons.forEach((button) => {
   button.addEventListener('click', () => {
-    // If Paint Mode is ON, color this individual key instead of typing
     if (isPaintMode) {
       const keyId = button.dataset.keyId;
       state.individualKeys[keyId] = singleKeyPicker.value;
@@ -322,6 +310,5 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Initialize on page load
 loadState();
 applyAllSettings();
