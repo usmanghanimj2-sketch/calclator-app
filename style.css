@@ -361,7 +361,7 @@ body {
 .buttons.keycap-circle .btn.num:not(.zero) {
   width: min(100%, 64px);
   height: min(100%, 64px);
-  aspect-ratio: 1 / 1;
+  aspect-ratio: auto;
   justify-self: center;
   align-self: center;
   border-radius: 50%;
