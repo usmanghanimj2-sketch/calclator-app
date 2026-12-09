@@ -6,8 +6,19 @@
   --key-radius: 14px;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+.key,
+.calculator button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 html,
@@ -228,41 +239,47 @@ body {
   --key-radius: 999px;
 }
 
-/* Full-screen mobile sizing */
-@media (max-width: 600px) {
+/* Portrait mobile sizing with tight, consistent spacing */
+@media (max-width: 600px) and (orientation: portrait) {
   html,
   body {
     height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
   }
 
   body {
-    display: block;
-    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
   }
 
   .calc-shell {
     width: 100%;
-    max-width: 100%;
-    height: 100dvh;
-    min-height: 100dvh;
-    border-radius: 0;
-    border: none;
+    max-width: 430px;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - 24px);
+    border-radius: 22px;
+    border: 1px solid #2e333d;
     padding: 14px;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 10px;
   }
 
   .keypad {
-    flex: 1;
-    align-content: space-evenly;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-content: start;
   }
 
   .key {
-    height: 58px;
+    height: 54px;
   }
 
   .keypad.shape-circle .key {
-    width: min(100%, 66px);
+    width: min(100%, 58px);
     height: auto;
     aspect-ratio: 1 / 1;
   }
@@ -271,6 +288,6 @@ body {
     grid-column: span 2;
     aspect-ratio: auto;
     width: 100%;
-    height: 56px;
+    height: 52px;
   }
 }
