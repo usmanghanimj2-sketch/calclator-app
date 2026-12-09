@@ -239,7 +239,7 @@ body {
   --key-radius: 999px;
 }
 
-/* Portrait mobile sizing with tight, consistent spacing */
+/* Full-screen portrait mobile sizing with compact key spacing */
 @media (max-width: 600px) and (orientation: portrait) {
   html,
   body {
@@ -249,20 +249,17 @@ body {
   }
 
   body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 12px;
+    display: block;
+    padding: 0;
   }
 
   .calc-shell {
     width: 100%;
-    max-width: 430px;
-    height: auto;
-    min-height: 0;
-    max-height: calc(100dvh - 24px);
-    border-radius: 22px;
-    border: 1px solid #2e333d;
+    max-width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    border-radius: 0;
+    border: none;
     padding: 14px;
     justify-content: flex-start;
     gap: 10px;
