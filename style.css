@@ -334,6 +334,17 @@ body {
   color: var(--text-num);
 }
 
+/* Circle and Square Keycap Styles on Number Keys */
+.buttons.keycap-circle .btn.num,
+.buttons.keycap-circle .btn.num.zero {
+  border-radius: 999px;
+}
+
+.buttons.keycap-square .btn.num,
+.buttons.keycap-square .btn.num.zero {
+  border-radius: 10px;
+}
+
 .btn:hover {
   filter: brightness(1.1);
 }
@@ -392,6 +403,17 @@ body {
     min-height: 52px;
     border-radius: 16px;
     font-size: 1.5rem;
+  }
+
+  /* Keep circle/square number keycap override working on mobile */
+  .buttons.keycap-circle .btn.num,
+  .buttons.keycap-circle .btn.num.zero {
+    border-radius: 999px;
+  }
+
+  .buttons.keycap-square .btn.num,
+  .buttons.keycap-square .btn.num.zero {
+    border-radius: 10px;
   }
 }
 

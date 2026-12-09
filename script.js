@@ -2,6 +2,7 @@ const display = document.getElementById('display');
 const buttons = document.querySelectorAll('.btn');
 const buttonGrid = document.getElementById('button-grid');
 
+const keycapToggle = document.getElementById('keycap-toggle');
 const themeToggle = document.getElementById('theme-toggle');
 const layoutToggle = document.getElementById('layout-toggle');
 const historyToggle = document.getElementById('history-toggle');
@@ -35,6 +36,7 @@ let isPaintMode = false;
 let state = {
   lightTheme: false,
   keypadView: false,
+  numKeycapStyle: 'circle',
   groupColors: { num: null, operator: null, action: null },
   individualKeys: {},
   history: []
@@ -44,7 +46,14 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved) {
-      state = { ...state, ...saved };
+      state = {
+        ...state,
+        ...saved,
+        numKeycapStyle: saved.numKeycapStyle === 'square' ? 'square' : 'circle',
+        groupColors: { ...state.groupColors, ...(saved.groupColors || {}) },
+        individualKeys: saved.individualKeys || {},
+        history: Array.isArray(saved.history) ? saved.history : []
+      };
     }
   } catch {
     // Ignore storage restrictions in sandboxed embeds
@@ -68,12 +77,25 @@ function getContrastText(hex) {
   return luminance > 0.55 ? '#121212' : '#ffffff';
 }
 
+function applyNumKeycapStyle() {
+  if (!buttonGrid) return;
+  const isSquare = state.numKeycapStyle === 'square';
+  buttonGrid.classList.remove('keycap-circle', 'keycap-square');
+  buttonGrid.classList.add(isSquare ? 'keycap-square' : 'keycap-circle');
+  if (keycapToggle) {
+    keycapToggle.textContent = isSquare ? 'Keycap: Square' : 'Keycap: Circle';
+    keycapToggle.classList.toggle('active', isSquare);
+  }
+}
+
 function applyAllSettings() {
   document.body.classList.toggle('light-theme', state.lightTheme);
   themeToggle.textContent = state.lightTheme ? 'Dark' : 'White';
 
   buttonGrid.classList.toggle('keypad-view', state.keypadView);
   layoutToggle.textContent = state.keypadView ? 'Calc' : 'Keypad';
+
+  applyNumKeycapStyle();
 
   const root = document.documentElement;
   const defaultNum = state.lightTheme ? '#f8f9fa' : '#333333';
@@ -110,6 +132,14 @@ function applyAllSettings() {
   });
 
   renderHistory();
+}
+
+if (keycapToggle) {
+  keycapToggle.addEventListener('click', () => {
+    state.numKeycapStyle = state.numKeycapStyle === 'circle' ? 'square' : 'circle';
+    saveState();
+    applyAllSettings();
+  });
 }
 
 themeToggle.addEventListener('click', () => {
@@ -178,6 +208,7 @@ paintModeBtn.addEventListener('click', () => {
 resetColorsBtn.addEventListener('click', () => {
   state.groupColors = { num: null, operator: null, action: null };
   state.individualKeys = {};
+  state.numKeycapStyle = 'circle';
   setPaintMode(false);
   saveState();
   applyAllSettings();

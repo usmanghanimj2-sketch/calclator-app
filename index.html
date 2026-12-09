@@ -7,13 +7,14 @@
   <title>Calculator App</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1b261d" /> 
+  <meta name="theme-color" content="#1b261d" />
 </head>
 <body>
   <main class="calculator" aria-label="Calculator">
     <div class="top-bar">
       <span class="app-title">Calculator</span>
       <div class="controls">
+        <button id="keycap-toggle" type="button" title="Switch number key shape">Keycap: Circle</button>
         <button id="layout-toggle" type="button" title="Switch number pad layout">Keypad</button>
         <button id="history-toggle" type="button" title="View calculation history">History</button>
         <button id="color-toggle" type="button" title="Customize key colors">Colors</button>
@@ -70,7 +71,7 @@
       </ul>
     </div>
 
-    <div class="buttons" id="button-grid">
+    <div class="buttons keycap-circle" id="button-grid">
       <button type="button" class="btn action" data-key-id="clear" data-action="clear">AC</button>
       <button type="button" class="btn action" data-key-id="delete" data-action="delete">DEL</button>
       <button type="button" class="btn operator" data-key-id="%" data-value="%">%</button>
