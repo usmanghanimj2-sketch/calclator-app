@@ -1,4 +1,15 @@
-const STORAGE_KEY = "calc_custom_settings_v1";
+const SETTINGS_KEY = "calc_custom_settings_v1";
+const HISTORY_KEY = "calc_history_v1";
+
+const DEFAULT_SETTINGS = {
+  shape: "rounded",
+  numBg: "#2c2f36",
+  opBg: "#e97e1a",
+  actionBg: "#404e3b",
+  keyFg: "#ffffff",
+  singleKeyColor: "#2a1b3d",
+  paintedKeys: {}
+};
 
 const PRESETS = {
   classic: {
@@ -8,70 +19,69 @@ const PRESETS = {
     keyFg: "#ffffff"
   },
   ocean: {
-    numBg: "#1b365d",
-    opBg: "#008080",
-    actionBg: "#2b547e",
-    keyFg: "#f2f9ff"
+    numBg: "#1b3644",
+    opBg: "#0096c7",
+    actionBg: "#264653",
+    keyFg: "#ffffff"
   },
   neon: {
-    numBg: "#2a1b3d",
+    numBg: "#1c192b",
     opBg: "#ff2a85",
-    actionBg: "#44318d",
+    actionBg: "#3a1c71",
     keyFg: "#ffffff"
   },
   pastel: {
-    numBg: "#6b705c",
-    opBg: "#cb997e",
-    actionBg: "#a5a58d",
-    keyFg: "#1b261d"
+    numBg: "#3d3a4b",
+    opBg: "#c97b63",
+    actionBg: "#4f6d5a",
+    keyFg: "#fffaf5"
   }
 };
 
-const DEFAULT_SETTINGS = {
-  shape: "rounded",
-  numBg: PRESETS.classic.numBg,
-  opBg: PRESETS.classic.opBg,
-  actionBg: PRESETS.classic.actionBg,
-  keyFg: PRESETS.classic.keyFg,
-  paintedKeys: {}
-};
+const rootEl = document.documentElement;
+const keypadEl = document.getElementById("keypad");
+const keys = Array.from(document.querySelectorAll(".key"));
 
-let settings = loadSettings();
-let paintMode = false;
+const historyToggleBtn = document.getElementById("historyToggleBtn");
+const historyPanel = document.getElementById("historyPanel");
+const historyList = document.getElementById("historyList");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
-// Calculator state
-let currentInput = "0";
-let previousValue = null;
-let operator = null;
-let resetNextInput = false;
-
-// DOM references
 const settingsToggleBtn = document.getElementById("settingsToggleBtn");
 const settingsDrawer = document.getElementById("settingsDrawer");
-const shapeButtons = document.querySelectorAll(".shape-btn");
-const presetButtons = document.querySelectorAll(".preset-btn");
-const numColorPicker = document.getElementById("numColorPicker");
-const opColorPicker = document.getElementById("opColorPicker");
-const actionColorPicker = document.getElementById("actionColorPicker");
-const textColorPicker = document.getElementById("textColorPicker");
+
+const shapeButtons = Array.from(document.querySelectorAll(".shape-btn"));
+const presetButtons = Array.from(document.querySelectorAll(".preset-btn"));
+const numColorInput = document.getElementById("numColorInput");
+const opColorInput = document.getElementById("opColorInput");
+const actionColorInput = document.getElementById("actionColorInput");
+const keyTextColorInput = document.getElementById("keyTextColorInput");
 const paintModeBtn = document.getElementById("paintModeBtn");
-const resetSettingsBtn = document.getElementById("resetSettingsBtn");
-const keypad = document.getElementById("keypad");
-const keys = document.querySelectorAll(".key");
-const displayText = document.getElementById("displayText");
+const singleKeyColorInput = document.getElementById("singleKeyColorInput");
+const resetCustomBtn = document.getElementById("resetCustomBtn");
+
 const expressionText = document.getElementById("expressionText");
+const displayText = document.getElementById("displayText");
+
+let settings = loadSettings();
+let historyItems = loadHistory();
+let paintModeActive = false;
+
+let currentInput = "0";
+let previousInput = "";
+let operator = null;
+let justEvaluated = false;
 
 function loadSettings() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_SETTINGS, paintedKeys: {} };
-    const parsed = JSON.parse(raw);
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
     return {
       ...DEFAULT_SETTINGS,
-      ...parsed,
-      paintedKeys: parsed.paintedKeys && typeof parsed.paintedKeys === "object"
-        ? parsed.paintedKeys
-        : {}
+      ...(saved || {}),
+      paintedKeys: {
+        ...DEFAULT_SETTINGS.paintedKeys,
+        ...((saved && saved.paintedKeys) || {})
+      }
     };
   } catch {
     return { ...DEFAULT_SETTINGS, paintedKeys: {} };
@@ -79,67 +89,80 @@ function loadSettings() {
 }
 
 function saveSettings() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  } catch {
-    // Ignore storage quota/private mode errors
-  }
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function getKeyId(keyEl, index) {
+  return keyEl.dataset.value || keyEl.dataset.action || `key-${index}`;
 }
 
 function applySettings() {
-  const rootStyle = document.documentElement.style;
-  rootStyle.setProperty("--num-bg", settings.numBg);
-  rootStyle.setProperty("--op-bg", settings.opBg);
-  rootStyle.setProperty("--action-bg", settings.actionBg);
-  rootStyle.setProperty("--key-fg", settings.keyFg);
+  rootEl.style.setProperty("--num-bg", settings.numBg);
+  rootEl.style.setProperty("--op-bg", settings.opBg);
+  rootEl.style.setProperty("--action-bg", settings.actionBg);
+  rootEl.style.setProperty("--key-fg", settings.keyFg);
 
-  if (numColorPicker) numColorPicker.value = settings.numBg;
-  if (opColorPicker) opColorPicker.value = settings.opBg;
-  if (actionColorPicker) actionColorPicker.value = settings.actionBg;
-  if (textColorPicker) textColorPicker.value = settings.keyFg;
-
-  if (keypad) {
-    keypad.classList.remove("shape-rounded", "shape-circle", "shape-square");
-    keypad.classList.add(`shape-${settings.shape}`);
-  }
+  keypadEl.classList.remove("shape-rounded", "shape-square", "shape-circle");
+  keypadEl.classList.add(`shape-${settings.shape}`);
 
   shapeButtons.forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.shape === settings.shape);
   });
 
-  keys.forEach((key, index) => {
-    const keyId = key.dataset.value || key.dataset.action || `key-${index}`;
-    const paintedColor = settings.paintedKeys[keyId];
-    if (paintedColor) {
-      key.classList.add("custom-painted");
-      key.style.setProperty("--single-key-bg", paintedColor);
+  if (numColorInput) numColorInput.value = settings.numBg;
+  if (opColorInput) opColorInput.value = settings.opBg;
+  if (actionColorInput) actionColorInput.value = settings.actionBg;
+  if (keyTextColorInput) keyTextColorInput.value = settings.keyFg;
+  if (singleKeyColorInput) singleKeyColorInput.value = settings.singleKeyColor;
+
+  keys.forEach((keyEl, index) => {
+    const id = getKeyId(keyEl, index);
+    const customColor = settings.paintedKeys[id];
+    if (customColor) {
+      keyEl.classList.add("custom-painted");
+      keyEl.style.setProperty("--single-key-bg", customColor);
     } else {
-      key.classList.remove("custom-painted");
-      key.style.removeProperty("--single-key-bg");
+      keyEl.classList.remove("custom-painted");
+      keyEl.style.removeProperty("--single-key-bg");
     }
   });
-
-  saveSettings();
 }
 
-// Toggle Settings panel
-if (settingsToggleBtn && settingsDrawer) {
-  settingsToggleBtn.addEventListener("click", () => {
-    const isOpen = !settingsDrawer.hidden;
-    settingsDrawer.hidden = isOpen;
-    settingsToggleBtn.setAttribute("aria-expanded", String(!isOpen));
+function setDrawerState(panelEl, btnEl, isOpen) {
+  if (!panelEl || !btnEl) return;
+  panelEl.hidden = !isOpen;
+  btnEl.classList.toggle("is-active", isOpen);
+  btnEl.setAttribute("aria-expanded", String(isOpen));
+}
+
+if (historyToggleBtn && historyPanel) {
+  historyToggleBtn.addEventListener("click", () => {
+    const opening = historyPanel.hidden;
+    setDrawerState(historyPanel, historyToggleBtn, opening);
+    if (opening) {
+      setDrawerState(settingsDrawer, settingsToggleBtn, false);
+    }
   });
 }
 
-// Shape selector
+if (settingsToggleBtn && settingsDrawer) {
+  settingsToggleBtn.addEventListener("click", () => {
+    const opening = settingsDrawer.hidden;
+    setDrawerState(settingsDrawer, settingsToggleBtn, opening);
+    if (opening) {
+      setDrawerState(historyPanel, historyToggleBtn, false);
+    }
+  });
+}
+
 shapeButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     settings.shape = btn.dataset.shape;
+    saveSettings();
     applySettings();
   });
 });
 
-// Colour presets
 presetButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     const preset = PRESETS[btn.dataset.preset];
@@ -148,174 +171,288 @@ presetButtons.forEach((btn) => {
     settings.opBg = preset.opBg;
     settings.actionBg = preset.actionBg;
     settings.keyFg = preset.keyFg;
-    settings.paintedKeys = {};
+    saveSettings();
     applySettings();
   });
 });
 
-// Group color pickers
-if (numColorPicker) {
-  numColorPicker.addEventListener("input", (e) => {
+if (numColorInput) {
+  numColorInput.addEventListener("input", (e) => {
     settings.numBg = e.target.value;
+    saveSettings();
     applySettings();
   });
 }
 
-if (opColorPicker) {
-  opColorPicker.addEventListener("input", (e) => {
+if (opColorInput) {
+  opColorInput.addEventListener("input", (e) => {
     settings.opBg = e.target.value;
+    saveSettings();
     applySettings();
   });
 }
 
-if (actionColorPicker) {
-  actionColorPicker.addEventListener("input", (e) => {
+if (actionColorInput) {
+  actionColorInput.addEventListener("input", (e) => {
     settings.actionBg = e.target.value;
+    saveSettings();
     applySettings();
   });
 }
 
-if (textColorPicker) {
-  textColorPicker.addEventListener("input", (e) => {
+if (keyTextColorInput) {
+  keyTextColorInput.addEventListener("input", (e) => {
     settings.keyFg = e.target.value;
+    saveSettings();
     applySettings();
   });
 }
 
-// Single-key paint toggle
+if (singleKeyColorInput) {
+  singleKeyColorInput.addEventListener("input", (e) => {
+    settings.singleKeyColor = e.target.value;
+    saveSettings();
+  });
+}
+
 if (paintModeBtn) {
   paintModeBtn.addEventListener("click", () => {
-    paintMode = !paintMode;
-    paintModeBtn.classList.toggle("is-active", paintMode);
-    paintModeBtn.setAttribute("aria-pressed", String(paintMode));
-    paintModeBtn.textContent = paintMode
-      ? "Single-Key Paint: On (Tap a key)"
-      : "Single-Key Paint: Off";
+    paintModeActive = !paintModeActive;
+    paintModeBtn.classList.toggle("is-active", paintModeActive);
+    paintModeBtn.setAttribute("aria-pressed", String(paintModeActive));
+    paintModeBtn.textContent = paintModeActive ? "Paint Single Key: On" : "Paint Single Key: Off";
   });
 }
 
-// Reset all customization
-if (resetSettingsBtn) {
-  resetSettingsBtn.addEventListener("click", () => {
-    settings = { ...DEFAULT_SETTINGS, paintedKeys: {} };
-    paintMode = false;
+if (resetCustomBtn) {
+  resetCustomBtn.addEventListener("click", () => {
+    paintModeActive = false;
     if (paintModeBtn) {
       paintModeBtn.classList.remove("is-active");
       paintModeBtn.setAttribute("aria-pressed", "false");
-      paintModeBtn.textContent = "Single-Key Paint: Off";
+      paintModeBtn.textContent = "Paint Single Key: Off";
     }
+    settings = {
+      ...DEFAULT_SETTINGS,
+      paintedKeys: {}
+    };
+    saveSettings();
     applySettings();
   });
 }
 
-// Calculator + Paint behavior
+/* History Logic */
+function loadHistory() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory() {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems.slice(0, 30)));
+}
+
+function recordHistory(expr, result) {
+  historyItems.unshift({ expr, result });
+  historyItems = historyItems.slice(0, 30);
+  saveHistory();
+  renderHistory();
+}
+
+function renderHistory() {
+  if (!historyList) return;
+  historyList.innerHTML = "";
+
+  if (!historyItems.length) {
+    const p = document.createElement("p");
+    p.className = "history-empty";
+    p.textContent = "No calculations yet";
+    historyList.appendChild(p);
+    return;
+  }
+
+  historyItems.forEach((entry) => {
+    const li = document.createElement("li");
+    li.className = "history-item";
+    li.innerHTML = `
+      <span class="history-expr">${entry.expr}</span>
+      <span class="history-result">${entry.result}</span>
+    `;
+    li.addEventListener("click", () => {
+      currentInput = String(entry.result);
+      justEvaluated = true;
+      updateDisplay();
+      setDrawerState(historyPanel, historyToggleBtn, false);
+    });
+    historyList.appendChild(li);
+  });
+}
+
+if (clearHistoryBtn) {
+  clearHistoryBtn.addEventListener("click", () => {
+    historyItems = [];
+    saveHistory();
+    renderHistory();
+  });
+}
+
+/* Calculator Math Logic */
+function formatOpSymbol(op) {
+  if (op === "/") return "÷";
+  if (op === "*") return "×";
+  if (op === "-") return "−";
+  return op;
+}
+
 function updateDisplay() {
-  if (displayText) displayText.textContent = currentInput;
-  if (expressionText) {
-    expressionText.textContent =
-      previousValue !== null && operator ? `${previousValue} ${operator}` : "";
+  displayText.textContent = currentInput;
+  if (operator && previousInput !== "") {
+    expressionText.textContent = `${previousInput} ${formatOpSymbol(operator)}`;
+  } else {
+    expressionText.textContent = "";
   }
 }
 
-function calculate(a, b, op) {
-  const numA = parseFloat(a);
-  const numB = parseFloat(b);
-  if (Number.isNaN(numA) || Number.isNaN(numB)) return "0";
-  switch (op) {
-    case "+":
-      return String(numA + numB);
-    case "-":
-      return String(numA - numB);
-    case "*":
-      return String(numA * numB);
-    case "/":
-      return numB === 0 ? "Error" : String(numA / numB);
-    default:
-      return String(numB);
-  }
+function clearAll() {
+  currentInput = "0";
+  previousInput = "";
+  operator = null;
+  justEvaluated = false;
+  updateDisplay();
 }
 
-keys.forEach((key, index) => {
-  key.addEventListener("click", () => {
-    if (paintMode) {
-      const keyId = key.dataset.value || key.dataset.action || `key-${index}`;
-      const activeColor = key.classList.contains("key-op")
-        ? settings.opBg
-        : key.classList.contains("key-action")
-        ? settings.actionBg
-        : settings.numBg;
-      settings.paintedKeys[keyId] = activeColor;
+function deleteLast() {
+  if (justEvaluated) {
+    clearAll();
+    return;
+  }
+  if (currentInput.length <= 1 || (currentInput.length === 2 && currentInput.startsWith("-"))) {
+    currentInput = "0";
+  } else {
+    currentInput = currentInput.slice(0, -1);
+  }
+  updateDisplay();
+}
+
+function appendDigit(digit) {
+  if (justEvaluated) {
+    currentInput = digit === "." ? "0." : digit;
+    justEvaluated = false;
+    updateDisplay();
+    return;
+  }
+
+  if (digit === ".") {
+    if (!currentInput.includes(".")) {
+      currentInput += ".";
+    }
+    updateDisplay();
+    return;
+  }
+
+  if (currentInput === "0") {
+    currentInput = digit;
+  } else {
+    currentInput += digit;
+  }
+  updateDisplay();
+}
+
+function compute(aStr, bStr, op) {
+  const a = parseFloat(aStr);
+  const b = parseFloat(bStr);
+  if (Number.isNaN(a) || Number.isNaN(b)) return "Error";
+
+  let res = 0;
+  if (op === "+") res = a + b;
+  else if (op === "-") res = a - b;
+  else if (op === "*") res = a * b;
+  else if (op === "/") {
+    if (b === 0) return "Error";
+    res = a / b;
+  } else if (op === "%") {
+    res = (a * b) / 100;
+  }
+
+  if (!Number.isFinite(res)) return "Error";
+  return String(Number(res.toPrecision(12)));
+}
+
+function handleOperator(nextOp) {
+  if (nextOp === "%" && !operator) {
+    const val = parseFloat(currentInput);
+    if (!Number.isNaN(val)) {
+      currentInput = String(Number((val / 100).toPrecision(12)));
+      justEvaluated = true;
+      updateDisplay();
+    }
+    return;
+  }
+
+  if (operator && previousInput !== "" && !justEvaluated) {
+    const result = compute(previousInput, currentInput, operator);
+    currentInput = result;
+    previousInput = result === "Error" ? "" : result;
+  } else {
+    previousInput = currentInput;
+  }
+
+  operator = nextOp;
+  justEvaluated = false;
+  currentInput = "0";
+  updateDisplay();
+}
+
+function handleEquals() {
+  if (!operator || previousInput === "") return;
+  const fullExpr = `${previousInput} ${formatOpSymbol(operator)} ${currentInput}`;
+  const result = compute(previousInput, currentInput, operator);
+
+  if (result !== "Error") {
+    recordHistory(fullExpr, result);
+  }
+
+  expressionText.textContent = `${fullExpr} =`;
+  displayText.textContent = result;
+  currentInput = result;
+  previousInput = "";
+  operator = null;
+  justEvaluated = true;
+}
+
+keys.forEach((keyEl, index) => {
+  keyEl.addEventListener("click", () => {
+    if (paintModeActive) {
+      const id = getKeyId(keyEl, index);
+      settings.paintedKeys[id] = settings.singleKeyColor;
+      saveSettings();
       applySettings();
       return;
     }
 
-    const action = key.dataset.action;
-    const value = key.dataset.value;
-
-    if (action === "clear") {
-      currentInput = "0";
-      previousValue = null;
-      operator = null;
-      resetNextInput = false;
-      updateDisplay();
-      return;
-    }
-
-    if (action === "backspace") {
-      if (resetNextInput || currentInput === "Error") {
-        currentInput = "0";
-        resetNextInput = false;
-      } else {
-        currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : "0";
-      }
-      updateDisplay();
-      return;
-    }
-
-    if (action === "percent") {
-      const num = parseFloat(currentInput);
-      if (!Number.isNaN(num)) {
-        currentInput = String(num / 100);
-      }
-      updateDisplay();
-      return;
-    }
-
-    if (action === "equals") {
-      if (previousValue !== null && operator) {
-        currentInput = calculate(previousValue, currentInput, operator);
-        previousValue = null;
-        operator = null;
-        resetNextInput = true;
-        updateDisplay();
-      }
-      return;
-    }
-
-    if (["+", "-", "*", "/"].includes(value)) {
-      if (previousValue !== null && operator && !resetNextInput) {
-        currentInput = calculate(previousValue, currentInput, operator);
-      }
-      previousValue = currentInput;
-      operator = value;
-      resetNextInput = true;
-      updateDisplay();
-      return;
-    }
-
-    if (value !== undefined) {
-      if (resetNextInput || currentInput === "Error") {
-        currentInput = value === "." ? "0." : value;
-        resetNextInput = false;
-      } else if (value === "." && currentInput.includes(".")) {
-        return;
-      } else {
-        currentInput = currentInput === "0" && value !== "." ? value : currentInput + value;
-      }
-      updateDisplay();
-    }
+    const { value, action } = keyEl.dataset;
+    if (action === "clear") return clearAll();
+    if (action === "delete") return deleteLast();
+    if (action === "equals") return handleEquals();
+    if (value && ["+", "-", "*", "/", "%"].includes(value)) return handleOperator(value);
+    if (value) return appendDigit(value);
   });
 });
 
+document.addEventListener("keydown", (e) => {
+  if (e.key >= "0" && e.key <= "9") appendDigit(e.key);
+  else if (e.key === ".") appendDigit(".");
+  else if (["+", "-", "*", "/", "%"].includes(e.key)) handleOperator(e.key);
+  else if (e.key === "Enter" || e.key === "=") {
+    e.preventDefault();
+    handleEquals();
+  } else if (e.key === "Backspace") deleteLast();
+  else if (e.key === "Escape") clearAll();
+});
+
 applySettings();
+renderHistory();
 updateDisplay();

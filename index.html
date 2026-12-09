@@ -2,38 +2,44 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Custom Calculator</title>
-  <link rel="stylesheet" href="./style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calculator</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="calc-shell">
     <header class="calc-topbar">
       <h1 class="calc-title">Calculator</h1>
-      <button
-        type="button"
-        id="settingsToggleBtn"
-        class="settings-btn"
-        aria-expanded="false"
-        aria-controls="settingsDrawer"
-      >
-        Settings
-      </button>
+      <div class="topbar-actions">
+        <button type="button" id="historyToggleBtn" class="history-btn" aria-expanded="false" aria-controls="historyPanel">
+          History
+        </button>
+        <button type="button" id="settingsToggleBtn" class="settings-btn" aria-expanded="false" aria-controls="settingsDrawer">
+          Settings
+        </button>
+      </div>
     </header>
 
-    <!-- Collapsible Settings Panel -->
-    <section id="settingsDrawer" class="settings-drawer" hidden>
+    <section id="historyPanel" class="history-panel" aria-label="Calculation history" hidden>
+      <div class="history-header">
+        <h2 class="history-title">History</h2>
+        <button type="button" id="clearHistoryBtn" class="history-clear-btn">Clear</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+
+    <section id="settingsDrawer" class="settings-drawer" aria-label="Calculator settings" hidden>
       <div class="settings-group">
-        <span class="settings-label">Keycap Shape</span>
-        <div class="shape-options" role="group" aria-label="Keycap Shape">
+        <span class="settings-label">Key Shape</span>
+        <div class="shape-options">
           <button type="button" class="shape-btn is-active" data-shape="rounded">Rounded</button>
-          <button type="button" class="shape-btn" data-shape="circle">Circle</button>
           <button type="button" class="shape-btn" data-shape="square">Square</button>
+          <button type="button" class="shape-btn" data-shape="circle">Circle</button>
         </div>
       </div>
 
       <div class="settings-group">
-        <span class="settings-label">Colour Presets</span>
+        <span class="settings-label">Color Presets</span>
         <div class="preset-options">
           <button type="button" class="preset-btn" data-preset="classic">Classic</button>
           <button type="button" class="preset-btn" data-preset="ocean">Ocean</button>
@@ -42,47 +48,52 @@
         </div>
       </div>
 
-      <div class="settings-grid">
-        <label class="color-field">
-          <span>Number Keys</span>
-          <input type="color" id="numColorPicker" value="#2c2f36" />
-        </label>
-
-        <label class="color-field">
-          <span>Operator Keys</span>
-          <input type="color" id="opColorPicker" value="#e97e1a" />
-        </label>
-
-        <label class="color-field">
-          <span>Action Keys</span>
-          <input type="color" id="actionColorPicker" value="#404e3b" />
-        </label>
-
-        <label class="color-field">
-          <span>Key Text</span>
-          <input type="color" id="textColorPicker" value="#ffffff" />
-        </label>
+      <div class="settings-group">
+        <span class="settings-label">Group Colors</span>
+        <div class="settings-grid">
+          <label class="color-field">
+            <span>Numbers</span>
+            <input type="color" id="numColorInput" value="#2c2f36" />
+          </label>
+          <label class="color-field">
+            <span>Operators</span>
+            <input type="color" id="opColorInput" value="#e97e1a" />
+          </label>
+          <label class="color-field">
+            <span>Actions</span>
+            <input type="color" id="actionColorInput" value="#404e3b" />
+          </label>
+          <label class="color-field">
+            <span>Text</span>
+            <input type="color" id="keyTextColorInput" value="#ffffff" />
+          </label>
+        </div>
       </div>
 
-      <div class="settings-actions">
-        <button type="button" id="paintModeBtn" class="secondary-btn" aria-pressed="false">
-          Single-Key Paint: Off
-        </button>
-        <button type="button" id="resetSettingsBtn" class="secondary-btn">
-          Reset Defaults
-        </button>
+      <div class="settings-group">
+        <span class="settings-label">Single-Key Paint</span>
+        <div class="settings-actions">
+          <button type="button" id="paintModeBtn" class="secondary-btn" aria-pressed="false">
+            Paint Single Key: Off
+          </button>
+          <label class="color-field">
+            <span>Key Color</span>
+            <input type="color" id="singleKeyColorInput" value="#2a1b3d" />
+          </label>
+          <button type="button" id="resetCustomBtn" class="secondary-btn">Reset All</button>
+        </div>
       </div>
     </section>
 
-    <div class="display-box">
+    <section class="display-box" aria-live="polite">
       <div id="expressionText" class="expression-text"></div>
       <div id="displayText" class="display-text">0</div>
-    </div>
+    </section>
 
-    <div id="keypad" class="keypad shape-rounded">
-      <button type="button" class="key key-action" data-action="clear">C</button>
-      <button type="button" class="key key-action" data-action="backspace">⌫</button>
-      <button type="button" class="key key-action" data-action="percent">%</button>
+    <section id="keypad" class="keypad shape-rounded" aria-label="Calculator keypad">
+      <button type="button" class="key key-action" data-action="clear">AC</button>
+      <button type="button" class="key key-action" data-action="delete">DEL</button>
+      <button type="button" class="key key-action" data-value="%">%</button>
       <button type="button" class="key key-op" data-value="/">÷</button>
 
       <button type="button" class="key key-num" data-value="7">7</button>
@@ -103,9 +114,9 @@
       <button type="button" class="key key-num key-zero" data-value="0">0</button>
       <button type="button" class="key key-num" data-value=".">.</button>
       <button type="button" class="key key-op" data-action="equals">=</button>
-    </div>
+    </section>
   </main>
 
-  <script src="./script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
