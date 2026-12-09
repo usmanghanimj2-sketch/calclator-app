@@ -93,13 +93,15 @@ function applySettings() {
   rootStyle.setProperty("--action-bg", settings.actionBg);
   rootStyle.setProperty("--key-fg", settings.keyFg);
 
-  numColorPicker.value = settings.numBg;
-  opColorPicker.value = settings.opBg;
-  actionColorPicker.value = settings.actionBg;
-  textColorPicker.value = settings.keyFg;
+  if (numColorPicker) numColorPicker.value = settings.numBg;
+  if (opColorPicker) opColorPicker.value = settings.opBg;
+  if (actionColorPicker) actionColorPicker.value = settings.actionBg;
+  if (textColorPicker) textColorPicker.value = settings.keyFg;
 
-  keypad.classList.remove("shape-rounded", "shape-circle", "shape-square");
-  keypad.classList.add(`shape-${settings.shape}`);
+  if (keypad) {
+    keypad.classList.remove("shape-rounded", "shape-circle", "shape-square");
+    keypad.classList.add(`shape-${settings.shape}`);
+  }
 
   shapeButtons.forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.shape === settings.shape);
@@ -121,11 +123,13 @@ function applySettings() {
 }
 
 // Toggle Settings panel
-settingsToggleBtn.addEventListener("click", () => {
-  const isOpen = !settingsDrawer.hidden;
-  settingsDrawer.hidden = isOpen;
-  settingsToggleBtn.setAttribute("aria-expanded", String(!isOpen));
-});
+if (settingsToggleBtn && settingsDrawer) {
+  settingsToggleBtn.addEventListener("click", () => {
+    const isOpen = !settingsDrawer.hidden;
+    settingsDrawer.hidden = isOpen;
+    settingsToggleBtn.setAttribute("aria-expanded", String(!isOpen));
+  });
+}
 
 // Shape selector
 shapeButtons.forEach((btn) => {
@@ -150,51 +154,67 @@ presetButtons.forEach((btn) => {
 });
 
 // Group color pickers
-numColorPicker.addEventListener("input", (e) => {
-  settings.numBg = e.target.value;
-  applySettings();
-});
+if (numColorPicker) {
+  numColorPicker.addEventListener("input", (e) => {
+    settings.numBg = e.target.value;
+    applySettings();
+  });
+}
 
-opColorPicker.addEventListener("input", (e) => {
-  settings.opBg = e.target.value;
-  applySettings();
-});
+if (opColorPicker) {
+  opColorPicker.addEventListener("input", (e) => {
+    settings.opBg = e.target.value;
+    applySettings();
+  });
+}
 
-actionColorPicker.addEventListener("input", (e) => {
-  settings.actionBg = e.target.value;
-  applySettings();
-});
+if (actionColorPicker) {
+  actionColorPicker.addEventListener("input", (e) => {
+    settings.actionBg = e.target.value;
+    applySettings();
+  });
+}
 
-textColorPicker.addEventListener("input", (e) => {
-  settings.keyFg = e.target.value;
-  applySettings();
-});
+if (textColorPicker) {
+  textColorPicker.addEventListener("input", (e) => {
+    settings.keyFg = e.target.value;
+    applySettings();
+  });
+}
 
 // Single-key paint toggle
-paintModeBtn.addEventListener("click", () => {
-  paintMode = !paintMode;
-  paintModeBtn.classList.toggle("is-active", paintMode);
-  paintModeBtn.setAttribute("aria-pressed", String(paintMode));
-  paintModeBtn.textContent = paintMode
-    ? "Single-Key Paint: On (Tap a key)"
-    : "Single-Key Paint: Off";
-});
+if (paintModeBtn) {
+  paintModeBtn.addEventListener("click", () => {
+    paintMode = !paintMode;
+    paintModeBtn.classList.toggle("is-active", paintMode);
+    paintModeBtn.setAttribute("aria-pressed", String(paintMode));
+    paintModeBtn.textContent = paintMode
+      ? "Single-Key Paint: On (Tap a key)"
+      : "Single-Key Paint: Off";
+  });
+}
 
 // Reset all customization
-resetSettingsBtn.addEventListener("click", () => {
-  settings = { ...DEFAULT_SETTINGS, paintedKeys: {} };
-  paintMode = false;
-  paintModeBtn.classList.remove("is-active");
-  paintModeBtn.setAttribute("aria-pressed", "false");
-  paintModeBtn.textContent = "Single-Key Paint: Off";
-  applySettings();
-});
+if (resetSettingsBtn) {
+  resetSettingsBtn.addEventListener("click", () => {
+    settings = { ...DEFAULT_SETTINGS, paintedKeys: {} };
+    paintMode = false;
+    if (paintModeBtn) {
+      paintModeBtn.classList.remove("is-active");
+      paintModeBtn.setAttribute("aria-pressed", "false");
+      paintModeBtn.textContent = "Single-Key Paint: Off";
+    }
+    applySettings();
+  });
+}
 
 // Calculator + Paint behavior
 function updateDisplay() {
-  displayText.textContent = currentInput;
-  expressionText.textContent =
-    previousValue !== null && operator ? `${previousValue} ${operator}` : "";
+  if (displayText) displayText.textContent = currentInput;
+  if (expressionText) {
+    expressionText.textContent =
+      previousValue !== null && operator ? `${previousValue} ${operator}` : "";
+  }
 }
 
 function calculate(a, b, op) {
