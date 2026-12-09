@@ -334,17 +334,6 @@ body {
   color: var(--text-num);
 }
 
-/* Circle and Square Keycap Styles on Number Keys */
-.buttons.keycap-circle .btn.num,
-.buttons.keycap-circle .btn.num.zero {
-  border-radius: 999px;
-}
-
-.buttons.keycap-square .btn.num,
-.buttons.keycap-square .btn.num.zero {
-  border-radius: 10px;
-}
-
 .btn:hover {
   filter: brightness(1.1);
 }
@@ -366,6 +355,34 @@ body {
 
 .btn.zero {
   grid-column: span 2;
+}
+
+/* Circle vs. Square Number Keys (1-9, ., and 0) */
+.buttons.keycap-circle .btn.num:not(.zero) {
+  width: min(100%, 64px);
+  height: min(100%, 64px);
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+  align-self: center;
+  border-radius: 50%;
+}
+
+.buttons.keycap-circle .btn.num.zero {
+  height: min(100%, 64px);
+  align-self: center;
+  border-radius: 999px;
+}
+
+.buttons.keycap-square .btn.num:not(.zero) {
+  width: 100%;
+  aspect-ratio: auto;
+  justify-self: stretch;
+  border-radius: 10px;
+}
+
+.buttons.keycap-square .btn.num.zero {
+  width: 100%;
+  border-radius: 10px;
 }
 
 /* Native Full-Screen Mobile Layout (<= 600px) */
@@ -405,15 +422,37 @@ body {
     font-size: 1.5rem;
   }
 
-  /* Keep circle/square number keycap override working on mobile */
-  .buttons.keycap-circle .btn.num,
+  .buttons.keycap-circle .btn.num:not(.zero) {
+    width: min(100%, 72px);
+    height: min(100%, 72px);
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    justify-self: center;
+    align-self: center;
+    border-radius: 50%;
+  }
+
   .buttons.keycap-circle .btn.num.zero {
+    height: min(100%, 72px);
+    min-height: 0;
+    align-self: center;
     border-radius: 999px;
   }
 
-  .buttons.keycap-square .btn.num,
+  .buttons.keycap-square .btn.num:not(.zero) {
+    width: 100%;
+    height: 100%;
+    min-height: 52px;
+    aspect-ratio: auto;
+    justify-self: stretch;
+    border-radius: 14px;
+  }
+
   .buttons.keycap-square .btn.num.zero {
-    border-radius: 10px;
+    width: 100%;
+    height: 100%;
+    min-height: 52px;
+    border-radius: 14px;
   }
 }
 
@@ -457,5 +496,18 @@ body {
   .btn {
     height: 42px;
     min-height: 42px;
+  }
+
+  .buttons.keycap-circle .btn.num:not(.zero) {
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    border-radius: 50%;
+  }
+
+  .buttons.keycap-circle .btn.num.zero {
+    height: 42px;
+    min-height: 42px;
+    border-radius: 999px;
   }
 }
