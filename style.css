@@ -222,3 +222,48 @@ body {
   height: 58px;
   --key-radius: 999px;
 }
+
+/* Full-screen mobile sizing */
+@media (max-width: 600px) {
+  body {
+    padding: 0;
+    place-items: stretch;
+  }
+
+  .calc-shell {
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    padding: 14px;
+    justify-content: space-between;
+  }
+
+  .keypad {
+    flex: 1;
+    align-content: stretch;
+  }
+
+  .key {
+    height: auto;
+    min-height: 54px;
+  }
+
+  .keypad.shape-circle .key {
+    width: auto;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-width: 68px;
+    min-width: 52px;
+    align-self: center;
+  }
+
+  .keypad.shape-circle .key-zero {
+    grid-column: span 2;
+    aspect-ratio: auto;
+    max-width: none;
+    width: 100%;
+    height: 56px;
+  }
+}
