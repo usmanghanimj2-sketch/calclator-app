@@ -1,5 +1,10 @@
-const CACHE_NAME = "app-cache-v1";
-const ASSETS = ["./", "./index.html", "./style.css", "./script.js", "./manifest.json"];
+const CACHE_NAME = "calc-v3";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./style.css",
+  "./script.js"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -11,7 +16,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
     )
   );
   self.clients.claim();
